@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InstaSquare</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f2ec;
+      --panel: #ffffff;
+      --ink: #202124;
+      --muted: #62666d;
+      --line: #d8d2c8;
+      --accent: #0f766e;
+      --accent-strong: #115e59;
+      --danger: #a33b2f;
+      --shadow: 0 12px 30px rgba(38, 31, 23, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.4;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .tools,
+    .preview-area {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .tools {
+      padding: 18px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .field.compact {
+      gap: 10px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .button {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 12px;
+      text-decoration: none;
+    }
+
+    .button:hover {
+      background: var(--accent-strong);
+    }
+
+    .button.secondary {
+      background: #ffffff;
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    .button.secondary:hover {
+      background: #f8f7f4;
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .segmented input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segmented label {
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-left: 1px solid var(--line);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 14px;
+      background: #ffffff;
+    }
+
+    .segmented label:first-of-type {
+      border-left: 0;
+    }
+
+    .segmented input:checked + label {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .status {
+      min-height: 42px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .signature-name,
+    .range-value {
+      color: var(--muted);
+      font-size: 13px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .range-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .range-control {
+      display: grid;
+      gap: 5px;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 100%;
+    }
+
+    .preview-area {
+      min-height: 460px;
+      padding: 18px;
+    }
+
+    .credits {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .credits a {
+      color: var(--accent-strong);
+      text-decoration: none;
+    }
+
+    .credits a:hover {
+      text-decoration: underline;
+    }
+
+    .version {
+      margin-top: 6px;
+      font-size: 12px;
+    }
+
+    .empty {
+      min-height: 420px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      padding: 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fbfaf7;
+    }
+
+    .thumb {
+      width: 100%;
+      aspect-ratio: 1;
+      display: block;
+      background: #e7e2d9;
+    }
+
+    .meta {
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .filename {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .download-one {
+      min-height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .download-one:hover {
+      background: #f8f7f4;
+    }
+
+    @media (max-width: 780px) {
+      .app {
+        width: min(100% - 20px, 680px);
+        padding-top: 16px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .count {
+        text-align: left;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .tools {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <h1>InstaSquare</h1>
+      <div id="count" class="count">No images selected</div>
+    </header>
+
+    <section class="workspace" aria-label="Photo converter">
+      <aside class="tools">
+        <div class="field">
+          <div class="label">Images</div>
+          <input id="fileInput" class="file-input" type="file" accept="image/*" multiple>
+          <label class="button" for="fileInput">Select Images</label>
+        </div>
+
+        <div class="field">
+          <div class="label">Mode</div>
+          <div class="segmented" role="radiogroup" aria-label="Output mode">
+            <input id="modeBlack" type="radio" name="mode" value="black" checked>
+            <label for="modeBlack">Black</label>
+            <input id="modeWhite" type="radio" name="mode" value="white">
+            <label for="modeWhite">White</label>
+            <input id="modeBlur" type="radio" name="mode" value="blur">
+            <label for="modeBlur">Blur</label>
+          </div>
+        </div>
+
+        <div class="field compact">
+          <div class="label">Output</div>
+          <div class="range-control">
+            <div class="range-row">
+              <div class="range-label">Image scale</div>
+              <div id="imageScaleValue" class="range-value">100%</div>
+            </div>
+            <input id="imageScale" type="range" min="40" max="100" value="100" aria-label="Center image scale">
+          </div>
+          <div class="range-control">
+            <div class="range-row">
+              <div class="range-label">Blur strength</div>
+              <div id="blurStrengthValue" class="range-value">5</div>
+            </div>
+            <input id="blurStrength" type="range" min="1" max="10" value="5" aria-label="Blur strength">
+          </div>
+        </div>
+
+        <div class="field compact">
+          <div class="label">Signature PNG</div>
+          <input id="signatureInput" class="file-input" type="file" accept="image/png,image/*">
+          <div class="button-row">
+            <label class="button secondary" for="signatureInput">Select PNG</label>
+            <button id="removeSignature" class="button secondary" type="button" disabled>Remove</button>
+          </div>
+          <div id="signatureName" class="signature-name">No signature selected</div>
+          <div class="range-row">
+            <input id="signatureSize" type="range" min="12" max="70" value="36" aria-label="Signature size">
+            <div id="signatureSizeValue" class="range-value">36%</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <button id="downloadSeparate" class="button" type="button" disabled>Download Separately</button>
+          <button id="downloadZip" class="button secondary" type="button" disabled>Download ZIP</button>
+          <button id="clearAll" class="button secondary" type="button" disabled>Clear</button>
+        </div>
+
+        <div id="status" class="status">Choose images to start.</div>
+      </aside>
+
+      <section class="preview-area">
+        <div id="empty" class="empty">Converted square previews will appear here.</div>
+        <div id="grid" class="grid" hidden></div>
+      </section>
+    </section>
+    <footer class="credits">
+      Developed by Seongil Seo with assistance from Codex GPT-5. Instagram:
+      <a href="https://www.instagram.com/deep.space.se0/" target="_blank" rel="noopener">@deep.space.se0</a>
+      <div class="version">Version <span id="appVersion"></span></div>
+    </footer>
+  </main>
+
+  <script>
+    const APP_VERSION = "v1.0.0";
+
+    const fileInput = document.querySelector("#fileInput");
+    const grid = document.querySelector("#grid");
+    const empty = document.querySelector("#empty");
+    const appVersion = document.querySelector("#appVersion");
+    const statusEl = document.querySelector("#status");
+    const countEl = document.querySelector("#count");
+    const imageScaleInput = document.querySelector("#imageScale");
+    const imageScaleValue = document.querySelector("#imageScaleValue");
+    const blurStrengthInput = document.querySelector("#blurStrength");
+    const blurStrengthValue = document.querySelector("#blurStrengthValue");
+    const signatureInput = document.querySelector("#signatureInput");
+    const signatureName = document.querySelector("#signatureName");
+    const signatureSizeInput = document.querySelector("#signatureSize");
+    const signatureSizeValue = document.querySelector("#signatureSizeValue");
+    const removeSignatureButton = document.querySelector("#removeSignature");
+    const downloadSeparateButton = document.querySelector("#downloadSeparate");
+    const downloadZipButton = document.querySelector("#downloadZip");
+    const clearAllButton = document.querySelector("#clearAll");
+    const modeInputs = Array.from(document.querySelectorAll("input[name='mode']"));
+
+    let sourceFiles = [];
+    let outputs = [];
+    let jobToken = 0;
+    let isProcessing = false;
+    let signatureImage = null;
+    let signatureObjectUrl = "";
+
+    fileInput.addEventListener("change", () => {
+      sourceFiles = Array.from(fileInput.files || []).filter(file => file.type.startsWith("image/"));
+      renderOutputs();
+    });
+
+    modeInputs.forEach(input => {
+      input.addEventListener("change", () => {
+        if (sourceFiles.length) {
+          renderOutputs();
+        }
+      });
+    });
+
+    imageScaleInput.addEventListener("input", () => {
+      imageScaleValue.textContent = `${imageScaleInput.value}%`;
+    });
+
+    imageScaleInput.addEventListener("change", () => {
+      if (sourceFiles.length) {
+        renderOutputs();
+      }
+    });
+
+    blurStrengthInput.addEventListener("input", () => {
+      blurStrengthValue.textContent = blurStrengthInput.value;
+    });
+
+    blurStrengthInput.addEventListener("change", () => {
+      if (sourceFiles.length && currentMode() === "blur") {
+        renderOutputs();
+      }
+    });
+
+    signatureInput.addEventListener("change", async () => {
+      const file = signatureInput.files && signatureInput.files[0];
+      clearSignature(false);
+
+      if (!file) {
+        updateUi();
+        if (sourceFiles.length) {
+          renderOutputs();
+        }
+        return;
+      }
+
+      try {
+        const image = await loadImage(file);
+        signatureImage = image;
+        signatureObjectUrl = image.src;
+        signatureName.textContent = file.name;
+        removeSignatureButton.disabled = false;
+        if (sourceFiles.length) {
+          renderOutputs();
+        } else {
+          updateUi();
+          setStatus("Signature ready.");
+        }
+      } catch (error) {
+        clearSignature(true);
+        updateUi();
+        setStatus(error.message || "Could not load signature image.", true);
+      }
+    });
+
+    signatureSizeInput.addEventListener("input", () => {
+      signatureSizeValue.textContent = `${signatureSizeInput.value}%`;
+    });
+
+    signatureSizeInput.addEventListener("change", () => {
+      if (sourceFiles.length) {
+        renderOutputs();
+      }
+    });
+
+    removeSignatureButton.addEventListener("click", () => {
+      clearSignature(true);
+      if (sourceFiles.length) {
+        renderOutputs();
+      } else {
+        updateUi();
+        setStatus("Signature removed.");
+      }
+    });
+
+    downloadSeparateButton.addEventListener("click", async () => {
+      if (!outputs.length) {
+        return;
+      }
+
+      setBatchButtonsEnabled(false);
+      setStatus(`Starting ${outputs.length} download${outputs.length === 1 ? "" : "s"}...`);
+
+      try {
+        for (let index = 0; index < outputs.length; index++) {
+          const output = outputs[index];
+          downloadBlob(output.blob, output.name);
+          setStatus(`Downloaded ${index + 1} of ${outputs.length}.`);
+          if (index < outputs.length - 1) {
+            await delay(450);
+          }
+        }
+      } finally {
+        setBatchButtonsEnabled(true);
+      }
+    });
+
+    downloadZipButton.addEventListener("click", async () => {
+      if (!outputs.length) {
+        return;
+      }
+
+      setStatus("Preparing download...");
+      if (outputs.length === 1) {
+        downloadBlob(outputs[0].blob, outputs[0].name);
+        setStatus("Downloaded 1 image.");
+        return;
+      }
+
+      try {
+        const zipBlob = await createZip(outputs);
+        downloadBlob(zipBlob, "instasquare-images.zip");
+        setStatus(`Downloaded ${outputs.length} images as a ZIP.`);
+      } catch (error) {
+        setStatus(error.message || "Could not create ZIP file.", true);
+      }
+    });
+
+    clearAllButton.addEventListener("click", () => {
+      sourceFiles = [];
+      outputs = [];
+      fileInput.value = "";
+      jobToken++;
+      isProcessing = false;
+      updateUi();
+      setStatus("Choose images to start.");
+    });
+
+    async function renderOutputs() {
+      const token = ++jobToken;
+      outputs = [];
+      isProcessing = !!sourceFiles.length;
+      updateUi();
+
+      if (!sourceFiles.length) {
+        setStatus("Choose images to start.");
+        return;
+      }
+
+      const mode = currentMode();
+      setStatus(`Processing ${sourceFiles.length} image${sourceFiles.length === 1 ? "" : "s"}...`);
+
+      for (let index = 0; index < sourceFiles.length; index++) {
+        if (token !== jobToken) {
+          return;
+        }
+
+        const file = sourceFiles[index];
+        try {
+          const output = await convertFile(file, mode);
+          outputs.push(output);
+          addPreview(output);
+          updateUi();
+          setStatus(`Processed ${index + 1} of ${sourceFiles.length}.`);
+        } catch (error) {
+          addErrorPreview(file.name, error.message || "Could not process this image.");
+          setStatus(`Some images could not be processed.`, true);
+        }
+      }
+
+      if (token === jobToken && outputs.length) {
+        isProcessing = false;
+        updateUi();
+        setStatus(`Ready to download ${outputs.length} image${outputs.length === 1 ? "" : "s"}.`);
+      } else if (token === jobToken) {
+        isProcessing = false;
+        updateUi();
+      }
+    }
+
+    async function convertFile(file, mode) {
+      const image = await loadImage(file);
+      const size = Math.max(image.naturalWidth, image.naturalHeight);
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const context = canvas.getContext("2d");
+
+      if (mode === "black" || mode === "white") {
+        context.fillStyle = mode === "black" ? "#000000" : "#ffffff";
+        context.fillRect(0, 0, size, size);
+      } else {
+        drawBlurBackground(context, image, size);
+      }
+
+      const centerScale = Number(imageScaleInput.value) / 100;
+      const foregroundWidth = image.naturalWidth * centerScale;
+      const foregroundHeight = image.naturalHeight * centerScale;
+      const left = (size - foregroundWidth) / 2;
+      const top = (size - foregroundHeight) / 2;
+      context.drawImage(image, left, top, foregroundWidth, foregroundHeight);
+      drawSignature(context, size);
+
+      const blob = await canvasToBlob(canvas, "image/jpeg", 0.95);
+      URL.revokeObjectURL(image.src);
+
+      return {
+        name: outputName(file.name, mode, !!signatureImage),
+        sourceName: file.name,
+        blob,
+        url: URL.createObjectURL(blob)
+      };
+    }
+
+    function drawSignature(context, size) {
+      if (!signatureImage) {
+        return;
+      }
+
+      const maxWidth = size * (Number(signatureSizeInput.value) / 100);
+      const maxHeight = size * 0.18;
+      const scale = Math.min(
+        maxWidth / signatureImage.naturalWidth,
+        maxHeight / signatureImage.naturalHeight
+      );
+      const width = signatureImage.naturalWidth * scale;
+      const height = signatureImage.naturalHeight * scale;
+      const left = (size - width) / 2;
+      const bottomMargin = Math.max(18, size * 0.045);
+      const top = size - height - bottomMargin;
+
+      context.drawImage(signatureImage, left, top, width, height);
+    }
+
+    function drawBlurBackground(context, image, size) {
+      const blurSize = Math.min(720, Math.max(96, size));
+      const blurCanvas = document.createElement("canvas");
+      blurCanvas.width = blurSize;
+      blurCanvas.height = blurSize;
+      const blurContext = blurCanvas.getContext("2d", { willReadFrequently: true });
+
+      const coverScale = Math.max(blurSize / image.naturalWidth, blurSize / image.naturalHeight);
+      const coverWidth = image.naturalWidth * coverScale;
+      const coverHeight = image.naturalHeight * coverScale;
+      const coverLeft = (blurSize - coverWidth) / 2;
+      const coverTop = (blurSize - coverHeight) / 2;
+
+      blurContext.drawImage(image, coverLeft, coverTop, coverWidth, coverHeight);
+
+      const imageData = blurContext.getImageData(0, 0, blurSize, blurSize);
+      const blurStrength = Number(blurStrengthInput.value);
+      const radius = Math.max(3, Math.round(blurSize * (0.012 + blurStrength * 0.006)));
+      boxBlurImageData(imageData, radius, 3);
+      blurContext.putImageData(imageData, 0, 0);
+
+      context.drawImage(blurCanvas, 0, 0, size, size);
+
+      context.save();
+      context.globalAlpha = 0.08;
+      context.fillStyle = "#000000";
+      context.fillRect(0, 0, size, size);
+      context.restore();
+    }
+
+    function boxBlurImageData(imageData, radius, passes) {
+      const width = imageData.width;
+      const height = imageData.height;
+      const data = imageData.data;
+      const temp = new Uint8ClampedArray(data.length);
+
+      for (let pass = 0; pass < passes; pass++) {
+        boxBlurPass(data, temp, width, height, radius, true);
+        boxBlurPass(temp, data, width, height, radius, false);
+      }
+    }
+
+    function boxBlurPass(source, target, width, height, radius, horizontal) {
+      const diameter = radius * 2 + 1;
+
+      if (horizontal) {
+        for (let y = 0; y < height; y++) {
+          let red = 0;
+          let green = 0;
+          let blue = 0;
+          let alpha = 0;
+
+          for (let x = -radius; x <= radius; x++) {
+            const index = (y * width + clamp(x, 0, width - 1)) * 4;
+            red += source[index];
+            green += source[index + 1];
+            blue += source[index + 2];
+            alpha += source[index + 3];
+          }
+
+          for (let x = 0; x < width; x++) {
+            const targetIndex = (y * width + x) * 4;
+            target[targetIndex] = red / diameter;
+            target[targetIndex + 1] = green / diameter;
+            target[targetIndex + 2] = blue / diameter;
+            target[targetIndex + 3] = alpha / diameter;
+
+            const removeIndex = (y * width + clamp(x - radius, 0, width - 1)) * 4;
+            const addIndex = (y * width + clamp(x + radius + 1, 0, width - 1)) * 4;
+            red += source[addIndex] - source[removeIndex];
+            green += source[addIndex + 1] - source[removeIndex + 1];
+            blue += source[addIndex + 2] - source[removeIndex + 2];
+            alpha += source[addIndex + 3] - source[removeIndex + 3];
+          }
+        }
+        return;
+      }
+
+      for (let x = 0; x < width; x++) {
+        let red = 0;
+        let green = 0;
+        let blue = 0;
+        let alpha = 0;
+
+        for (let y = -radius; y <= radius; y++) {
+          const index = (clamp(y, 0, height - 1) * width + x) * 4;
+          red += source[index];
+          green += source[index + 1];
+          blue += source[index + 2];
+          alpha += source[index + 3];
+        }
+
+        for (let y = 0; y < height; y++) {
+          const targetIndex = (y * width + x) * 4;
+          target[targetIndex] = red / diameter;
+          target[targetIndex + 1] = green / diameter;
+          target[targetIndex + 2] = blue / diameter;
+          target[targetIndex + 3] = alpha / diameter;
+
+          const removeIndex = (clamp(y - radius, 0, height - 1) * width + x) * 4;
+          const addIndex = (clamp(y + radius + 1, 0, height - 1) * width + x) * 4;
+          red += source[addIndex] - source[removeIndex];
+          green += source[addIndex + 1] - source[removeIndex + 1];
+          blue += source[addIndex + 2] - source[removeIndex + 2];
+          alpha += source[addIndex + 3] - source[removeIndex + 3];
+        }
+      }
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function addPreview(output) {
+      const item = document.createElement("article");
+      item.className = "item";
+
+      const image = document.createElement("img");
+      image.className = "thumb";
+      image.src = output.url;
+      image.alt = output.sourceName;
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const filename = document.createElement("div");
+      filename.className = "filename";
+      filename.title = output.name;
+      filename.textContent = output.name;
+
+      const button = document.createElement("button");
+      button.className = "download-one";
+      button.type = "button";
+      button.textContent = "Download";
+      button.addEventListener("click", () => downloadBlob(output.blob, output.name));
+
+      meta.append(filename, button);
+      item.append(image, meta);
+      grid.append(item);
+    }
+
+    function addErrorPreview(name, message) {
+      const item = document.createElement("article");
+      item.className = "item";
+      const box = document.createElement("div");
+      box.className = "empty";
+      box.style.minHeight = "180px";
+      box.textContent = message;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const filename = document.createElement("div");
+      filename.className = "filename";
+      filename.title = name;
+      filename.textContent = name;
+      meta.append(filename);
+      item.append(box, meta);
+      grid.append(item);
+    }
+
+    function updateUi() {
+      grid.hidden = !sourceFiles.length;
+      empty.hidden = !!sourceFiles.length;
+      if (!outputs.length) {
+        grid.replaceChildren();
+      }
+
+      const selectedCount = sourceFiles.length;
+      countEl.textContent = selectedCount
+        ? `${selectedCount} image${selectedCount === 1 ? "" : "s"} selected`
+        : "No images selected";
+
+      imageScaleValue.textContent = `${imageScaleInput.value}%`;
+      blurStrengthValue.textContent = blurStrengthInput.value;
+      removeSignatureButton.disabled = !signatureImage;
+      signatureSizeValue.textContent = `${signatureSizeInput.value}%`;
+      setBatchButtonsEnabled(!!outputs.length && !isProcessing);
+      clearAllButton.disabled = !sourceFiles.length;
+    }
+
+    function clearSignature(clearInput) {
+      if (signatureObjectUrl) {
+        URL.revokeObjectURL(signatureObjectUrl);
+      }
+      signatureImage = null;
+      signatureObjectUrl = "";
+      signatureName.textContent = "No signature selected";
+      removeSignatureButton.disabled = true;
+      if (clearInput) {
+        signatureInput.value = "";
+      }
+    }
+
+    function setBatchButtonsEnabled(enabled) {
+      downloadSeparateButton.disabled = !enabled;
+      downloadZipButton.disabled = !enabled;
+    }
+
+    function setStatus(message, isError = false) {
+      statusEl.textContent = message;
+      statusEl.classList.toggle("error", isError);
+    }
+
+    function currentMode() {
+      return modeInputs.find(input => input.checked)?.value || "black";
+    }
+
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("Could not load image."));
+        };
+        image.src = url;
+      });
+    }
+
+    function canvasToBlob(canvas, type, quality) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => {
+          if (blob) {
+            resolve(blob);
+          } else {
+            reject(new Error("Could not export image."));
+          }
+        }, type, quality);
+      });
+    }
+
+    function outputName(name, mode, hasSignature) {
+      const dot = name.lastIndexOf(".");
+      const base = dot > 0 ? name.slice(0, dot) : name;
+      const suffix = hasSignature ? `${mode}_signed` : mode;
+      return `${base}_instasquare_${suffix}.jpg`;
+    }
+
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function delay(milliseconds) {
+      return new Promise(resolve => setTimeout(resolve, milliseconds));
+    }
+
+    async function createZip(files) {
+      const records = [];
+      let offset = 0;
+
+      for (const file of files) {
+        const bytes = new Uint8Array(await file.blob.arrayBuffer());
+        const nameBytes = new TextEncoder().encode(file.name);
+        const crc = crc32(bytes);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const localView = new DataView(localHeader.buffer);
+        localView.setUint32(0, 0x04034b50, true);
+        localView.setUint16(4, 20, true);
+        localView.setUint16(6, 0, true);
+        localView.setUint16(8, 0, true);
+        localView.setUint16(10, 0, true);
+        localView.setUint16(12, 0, true);
+        localView.setUint32(14, crc, true);
+        localView.setUint32(18, bytes.length, true);
+        localView.setUint32(22, bytes.length, true);
+        localView.setUint16(26, nameBytes.length, true);
+        localView.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        records.push({ localHeader, bytes, nameBytes, crc, offset });
+        offset += localHeader.length + bytes.length;
+      }
+
+      const centralParts = [];
+      let centralSize = 0;
+      for (const record of records) {
+        const centralHeader = new Uint8Array(46 + record.nameBytes.length);
+        const centralView = new DataView(centralHeader.buffer);
+        centralView.setUint32(0, 0x02014b50, true);
+        centralView.setUint16(4, 20, true);
+        centralView.setUint16(6, 20, true);
+        centralView.setUint16(8, 0, true);
+        centralView.setUint16(10, 0, true);
+        centralView.setUint16(12, 0, true);
+        centralView.setUint16(14, 0, true);
+        centralView.setUint32(16, record.crc, true);
+        centralView.setUint32(20, record.bytes.length, true);
+        centralView.setUint32(24, record.bytes.length, true);
+        centralView.setUint16(28, record.nameBytes.length, true);
+        centralView.setUint16(30, 0, true);
+        centralView.setUint16(32, 0, true);
+        centralView.setUint16(34, 0, true);
+        centralView.setUint16(36, 0, true);
+        centralView.setUint32(38, 0, true);
+        centralView.setUint32(42, record.offset, true);
+        centralHeader.set(record.nameBytes, 46);
+        centralParts.push(centralHeader);
+        centralSize += centralHeader.length;
+      }
+
+      const end = new Uint8Array(22);
+      const endView = new DataView(end.buffer);
+      endView.setUint32(0, 0x06054b50, true);
+      endView.setUint16(4, 0, true);
+      endView.setUint16(6, 0, true);
+      endView.setUint16(8, records.length, true);
+      endView.setUint16(10, records.length, true);
+      endView.setUint32(12, centralSize, true);
+      endView.setUint32(16, offset, true);
+      endView.setUint16(20, 0, true);
+
+      const parts = [];
+      for (const record of records) {
+        parts.push(record.localHeader, record.bytes);
+      }
+      parts.push(...centralParts, end);
+      return new Blob(parts, { type: "application/zip" });
+    }
+
+    const crcTable = makeCrcTable();
+
+    function makeCrcTable() {
+      const table = new Uint32Array(256);
+      for (let index = 0; index < 256; index++) {
+        let value = index;
+        for (let bit = 0; bit < 8; bit++) {
+          value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+        }
+        table[index] = value >>> 0;
+      }
+      return table;
+    }
+
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (let index = 0; index < bytes.length; index++) {
+        crc = crcTable[(crc ^ bytes[index]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    appVersion.textContent = APP_VERSION;
+    updateUi();
+  </script>
+</body>
+</html>

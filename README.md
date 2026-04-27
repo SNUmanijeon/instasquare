@@ -1,0 +1,26 @@
+# InstaSquare
+
+A simple native Android app that creates Instagram-style square copies of selected photos.
+
+## Features
+
+- Select one or more images from the Android document picker.
+- Apply one of three square output modes:
+  - **Black**: original image centered on a black 1:1 background.
+  - **White**: original image centered on a white 1:1 background.
+  - **Blur**: original image centered over a magnified, cropped, blurred copy of itself.
+- Save processed JPEG copies to `Pictures/InstaSquare`.
+
+The app preserves the whole selected image in the foreground. Large source images are decoded with a maximum side of 4096 pixels to keep memory usage reasonable on mobile devices.
+
+## Build
+
+Open this folder in Android Studio, let it sync the Gradle project, then run the `app` configuration on an Android 10+ device or emulator.
+
+The shell environment used to create this project did not have an Android SDK installed, so APK build verification needs to happen in Android Studio or another machine with the Android SDK.
+
+## PC Version
+
+Open `instasquare.html` in a modern browser to use the same converter on a computer. It runs locally in the browser, supports multiple selected images, can scale the centered photo, can adjust blur strength, can add an optional PNG signature near the bottom of each output, and can download JPGs one by one or as a ZIP containing all converted images.
+
+Current HTML version: `v1.0.0`.
