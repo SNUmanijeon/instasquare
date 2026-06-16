@@ -24,3 +24,7 @@ The shell environment used to create this project did not have an Android SDK in
 Open `instasquare.html` in a modern browser to use the same converter on a computer. It runs locally in the browser, supports multiple selected images, can scale the centered photo, can adjust blur strength, can add an optional PNG signature near the bottom of each output, and can download JPGs one by one or as a ZIP containing all converted images.
 
 Current HTML version: `v1.0.0`.
+
+## GitHub Pages
+
+This repository is ready for GitHub Pages. Serve it from the repository root on the `main` branch. The root `index.html` forwards visitors to `instasquare.html`, so the site can be opened from the repository Pages URL.
