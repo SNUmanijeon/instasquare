@@ -213,6 +213,11 @@
       font-weight: 700;
     }
 
+    .range-hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
     .range-control {
       display: grid;
       gap: 5px;
@@ -386,10 +391,36 @@
             <button id="removeSignature" class="button secondary" type="button" disabled>Remove</button>
           </div>
           <div id="signatureName" class="signature-name">No signature selected</div>
-          <div class="range-row">
+          <div class="range-control">
+            <div class="range-row">
+              <label class="range-label" for="signatureSize">Size</label>
+              <output id="signatureSizeValue" class="range-value" for="signatureSize">36%</output>
+            </div>
             <input id="signatureSize" type="range" min="12" max="70" value="36" aria-label="Signature size">
-            <div id="signatureSizeValue" class="range-value">36%</div>
           </div>
+          <div class="range-control">
+            <div class="range-row">
+              <label class="range-label" for="signatureOffsetX">X offset</label>
+              <output id="signatureOffsetXValue" class="range-value" for="signatureOffsetX">0%</output>
+            </div>
+            <input id="signatureOffsetX" type="range" min="-50" max="50" value="0" aria-label="Signature X offset">
+          </div>
+          <div class="range-control">
+            <div class="range-row">
+              <label class="range-label" for="signatureOffsetY">Y offset</label>
+              <output id="signatureOffsetYValue" class="range-value" for="signatureOffsetY">0%</output>
+            </div>
+            <input id="signatureOffsetY" type="range" min="-100" max="100" value="0" aria-label="Signature Y offset">
+          </div>
+          <div class="range-hint">Offsets use % of the square. +X moves right; +Y moves down. Position stops at the edges.</div>
+          <div class="range-control">
+            <div class="range-row">
+              <label class="range-label" for="signatureTransparency">Transparency</label>
+              <output id="signatureTransparencyValue" class="range-value" for="signatureTransparency">0%</output>
+            </div>
+            <input id="signatureTransparency" type="range" min="0" max="100" value="0" aria-label="Signature transparency">
+          </div>
+          <div class="range-hint">0% is opaque; 100% is invisible.</div>
         </div>
 
         <div class="field">
@@ -414,7 +445,7 @@
   </main>
 
   <script>
-    const APP_VERSION = "v1.0.0";
+    const APP_VERSION = "v1.1.0";
 
     const fileInput = document.querySelector("#fileInput");
     const grid = document.querySelector("#grid");
@@ -430,6 +461,18 @@
     const signatureName = document.querySelector("#signatureName");
     const signatureSizeInput = document.querySelector("#signatureSize");
     const signatureSizeValue = document.querySelector("#signatureSizeValue");
+    const signatureOffsetXInput = document.querySelector("#signatureOffsetX");
+    const signatureOffsetXValue = document.querySelector("#signatureOffsetXValue");
+    const signatureOffsetYInput = document.querySelector("#signatureOffsetY");
+    const signatureOffsetYValue = document.querySelector("#signatureOffsetYValue");
+    const signatureTransparencyInput = document.querySelector("#signatureTransparency");
+    const signatureTransparencyValue = document.querySelector("#signatureTransparencyValue");
+    const signatureControls = [
+      [signatureSizeInput, signatureSizeValue],
+      [signatureOffsetXInput, signatureOffsetXValue],
+      [signatureOffsetYInput, signatureOffsetYValue],
+      [signatureTransparencyInput, signatureTransparencyValue]
+    ];
     const removeSignatureButton = document.querySelector("#removeSignature");
     const downloadSeparateButton = document.querySelector("#downloadSeparate");
     const downloadZipButton = document.querySelector("#downloadZip");
@@ -507,14 +550,16 @@
       }
     });
 
-    signatureSizeInput.addEventListener("input", () => {
-      signatureSizeValue.textContent = `${signatureSizeInput.value}%`;
-    });
+    signatureControls.forEach(([input, value]) => {
+      input.addEventListener("input", () => {
+        value.textContent = `${input.value}%`;
+      });
 
-    signatureSizeInput.addEventListener("change", () => {
-      if (sourceFiles.length) {
-        renderOutputs();
-      }
+      input.addEventListener("change", () => {
+        if (sourceFiles.length) {
+          renderOutputs();
+        }
+      });
     });
 
     removeSignatureButton.addEventListener("click", () => {
@@ -669,11 +714,16 @@
       );
       const width = signatureImage.naturalWidth * scale;
       const height = signatureImage.naturalHeight * scale;
-      const left = (size - width) / 2;
+      const offsetX = size * (Number(signatureOffsetXInput.value) / 100);
+      const offsetY = size * (Number(signatureOffsetYInput.value) / 100);
       const bottomMargin = Math.max(18, size * 0.045);
-      const top = size - height - bottomMargin;
+      const left = clamp((size - width) / 2 + offsetX, 0, size - width);
+      const top = clamp(size - height - bottomMargin + offsetY, 0, size - height);
 
+      context.save();
+      context.globalAlpha = 1 - Number(signatureTransparencyInput.value) / 100;
       context.drawImage(signatureImage, left, top, width, height);
+      context.restore();
     }
 
     function drawBlurBackground(context, image, size) {
@@ -850,7 +900,9 @@
       imageScaleValue.textContent = `${imageScaleInput.value}%`;
       blurStrengthValue.textContent = blurStrengthInput.value;
       removeSignatureButton.disabled = !signatureImage;
-      signatureSizeValue.textContent = `${signatureSizeInput.value}%`;
+      signatureControls.forEach(([input, value]) => {
+        value.textContent = `${input.value}%`;
+      });
       setBatchButtonsEnabled(!!outputs.length && !isProcessing);
       clearAllButton.disabled = !sourceFiles.length;
     }

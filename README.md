@@ -21,9 +21,18 @@ The shell environment used to create this project did not have an Android SDK in
 
 ## PC Version
 
-Open `instasquare.html` in a modern browser to use the same converter on a computer. It runs locally in the browser, supports multiple selected images, can scale the centered photo, can adjust blur strength, can add an optional PNG signature near the bottom of each output, and can download JPGs one by one or as a ZIP containing all converted images.
+Open `instasquare.html` in a modern browser to use the same converter on a computer. It runs locally in the browser, supports multiple selected images, can scale the centered photo, can adjust blur strength, can add an optional PNG signature with adjustable size, X/Y offsets, and transparency, and can download JPGs one by one or as a ZIP containing all converted images.
 
-Current HTML version: `v1.0.0`.
+Signature controls:
+
+- **Size** adjusts the signature width while preserving its aspect ratio.
+- **X offset** moves the signature left (negative) or right (positive) from its default bottom-center position.
+- **Y offset** moves the signature up (negative) or down (positive).
+- Offsets are percentages of the square output size, and the signature stays within the output edges.
+- **Transparency** runs from 0% (fully opaque) to 100% (invisible), preserving the PNG's existing transparency.
+- Values update while dragging; previews and downloads update when a slider adjustment is committed, like the existing size control.
+
+Current HTML version: `v1.1.0`.
 
 ## GitHub Pages
 
